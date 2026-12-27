@@ -767,6 +767,23 @@ test("a key shared by comment and edit edits the note on the line, or adds the f
   session:close(true)
 end)
 
+test("yy copies the line, 2yy two, and y alone still copies the notes", function()
+  local view = dofile(root .. "annotate_view.lua")
+  view.keys.use({ reply = { copy_line = "yy" } })
+  local copied = {}
+  local session = view.open("one\ntwo\nthree", { block_id = "b" }, { copy = function(text) copied[#copied + 1] = text end })
+  vim.fn.feedkeys("yy", "xt")
+  vim.fn.feedkeys("j2yy", "xt")
+  vim.fn.feedkeys("9yy", "xt")
+  eq({ "one", "two\nthree", "two\nthree" }, copied)
+  session.draft:add_general("my note")
+  vim.fn.feedkeys("y", "xt")
+  eq(4, #copied)
+  assert(copied[4]:find("my note", 1, true), copied[4])
+  view.keys.use()
+  session:close(true)
+end)
+
 test("x confirms removal of the newest note on the current logical line", function()
   local view = dofile(root .. "annotate_view.lua")
   local quits = 0

@@ -9,7 +9,7 @@ local views = {
     { "next_heading", { "]]", "]h" } }, { "previous_heading", { "[[", "[h" } },
     { "next_note", "n" }, { "previous_note", "N" }, { "search_next", "\\n" }, { "search_previous", "\\N" },
     { "edit", "<C-e>" }, { "remove", "x" }, { "manage", "m" }, { "preview", "p" }, { "copy", "y" },
-    { "insert", "<S-CR>" }, { "send", "<C-CR>" }, { "wrap", "<C-w>" }, { "list", "<Esc>" }, { "close", "q" },
+    { "copy_line", false }, { "insert", "<S-CR>" }, { "send", "<C-CR>" }, { "wrap", "<C-w>" }, { "list", "<Esc>" }, { "close", "q" },
   } },
   { "editor", { { "save", "<CR>" }, { "newline", "<S-CR>" }, { "yes", "<C-y>" }, { "no", "<C-n>" },
     { "quote_up", "<PageUp>" }, { "quote_down", "<PageDown>" }, { "cancel", "q" } } },
@@ -86,11 +86,22 @@ function K.comment_edits()
   return false
 end
 
+-- "y" has to wait when "yy" is a key too.
+local function starts_another(view, key)
+  for _, keys in pairs(current[view]) do
+    for _, other in ipairs(keys) do
+      if #other > #key and other:sub(1, #key) == key then return true end
+    end
+  end
+  return false
+end
+
 function K.map(buffer, modes, view, action, callback)
-  local options = { silent = true, nowait = true, noremap = true }
+  local options = { silent = true, noremap = true }
   if type(callback) == "function" then options.callback, callback = callback, "" end
   for _, mode in ipairs(type(modes) == "table" and modes or { modes }) do
     for _, key in ipairs(current[view][action]) do
+      options.nowait = not starts_another(view, key)
       -- A plain character must stay typeable.
       if mode ~= "i" or key:find("^<.+>$") then vim.api.nvim_buf_set_keymap(buffer, mode, key, callback, options) end
     end

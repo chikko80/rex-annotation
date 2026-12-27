@@ -219,7 +219,7 @@ names it. The help on screen shows your keys.
 | View | Actions and their defaults |
 | --- | --- |
 | `replies`: the reply picker | `open` `<CR>`, `manage` `m`, `preview` `p`, `send` `<C-CR>`, `scroll_down` `<C-d>`, `scroll_up` `<C-u>`, `close` `q` `<Esc>` |
-| `reply`: one reply | `comment` `<CR>`, `general` `c`, `yes` `<C-y>`, `no` `<C-n>`, `next_heading` `]]` `]h`, `previous_heading` `[[` `[h`, `next_note` `n`, `previous_note` `N`, `search_next` `\n`, `search_previous` `\N`, `edit` `<C-e>`, `remove` `x`, `manage` `m`, `preview` `p`, `copy` `y`, `insert` `<S-CR>`, `send` `<C-CR>`, `wrap` `<C-w>`, `list` `<Esc>`, `close` `q` |
+| `reply`: one reply | `comment` `<CR>`, `general` `c`, `yes` `<C-y>`, `no` `<C-n>`, `next_heading` `]]` `]h`, `previous_heading` `[[` `[h`, `next_note` `n`, `previous_note` `N`, `search_next` `\n`, `search_previous` `\N`, `edit` `<C-e>`, `remove` `x`, `manage` `m`, `preview` `p`, `copy` `y`, `copy_line` (no key; `yy` works, then `y` waits a moment for the second one), `insert` `<S-CR>`, `send` `<C-CR>`, `wrap` `<C-w>`, `list` `<Esc>`, `close` `q` |
 | `editor`: the comment editor | `save` `<CR>`, `newline` `<S-CR>`, `yes` `<C-y>`, `no` `<C-n>`, `quote_up` `<PageUp>`, `quote_down` `<PageDown>`, `cancel` `q` |
 | `preview`: the feedback preview | `send` `<C-CR>`, `insert` `<S-CR>`, `copy` `y`, `back` `q` `<Esc>` |
 | `notes`: the note list | `edit` `<CR>`, `remove` `x`, `back` `q` `<Esc>` |

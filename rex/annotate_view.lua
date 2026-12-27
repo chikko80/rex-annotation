@@ -652,6 +652,13 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
   end
   keys.map(source, "x", "reply", "comment", guarded(comment_selection))
   keys.map(source, "x", "reply", "copy", guarded(copy_selection))
+  keys.map(source, "n", "reply", "copy_line", guarded(function()
+    assert(services.copy, "Clipboard copy is unavailable on this client")
+    local first = vim.api.nvim_win_get_cursor(win)[1]
+    local last = math.min(first + vim.v.count1 - 1, #lines)
+    services.copy(table.concat(lines, "\n", first, last))
+    notify(first == last and "Copied line" or "Copied " .. last - first + 1 .. " lines")
+  end))
   keys.map(source, "n", "reply", "comment", guarded(comment_current_line))
   keys.map(source, "n", "reply", "edit", guarded(edit_at_cursor)) -- After comment: it wins a shared key.
   keys.map(source, "n", "reply", "general", guarded(function()
