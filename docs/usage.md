@@ -212,7 +212,8 @@ require("rex-annotation").setup({
 ```
 
 A value is one key in Neovim notation, a list of keys, or `false` for no key. Actions you leave out keep
-their default. Two actions in one view cannot share a key. A mistake stops the setup with an error that
+their default. Two actions in one view cannot share a key, except `comment` and `edit` in `reply`: a shared
+key edits the note on the line, or adds one if there is none. A mistake stops the setup with an error that
 names it. The help on screen shows your keys.
 
 | View | Actions and their defaults |
@@ -229,7 +230,7 @@ names it. The help on screen shows your keys.
 
 - In the two editors, a plain character works only in Normal mode, so you can still type it. `cancel` always needs Normal mode.
 - `keep`, `discard`, `cancel`, and `insert` take exactly one letter or digit. Enter and Esc also answer those questions: they keep your text.
-- Everything else is Vim itself, such as `j` / `k`, `v` / `V`, and `/`.
+- Everything else is Vim itself, such as `j` / `k`, `v` / `V`, and `/`. `vim_hints = false` in `setup()` removes them from the help.
 
 ## Insert versus Send
 

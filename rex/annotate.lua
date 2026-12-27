@@ -180,6 +180,7 @@ local function local_target(ctx)
     auto_open_latest = plugin_opts.auto_open_latest,
     heading = plugin_opts.heading,
     keys = plugin_opts.keys,
+    vim_hints = plugin_opts.vim_hints,
     theme = plugin_opts.theme,
     strip_file_urls = plugin_opts.strip_file_urls,
     render_markdown = plugin_opts.render_markdown == nil and true or plugin_opts.render_markdown,

@@ -33,6 +33,7 @@ Add to `~/.config/rex/init.lua` inside `amber.setup({ plugins = { ... } })`:
     auto_open_latest = true,   -- open the newest reply immediately (Esc returns to picker)
     heading = nil,             -- custom top heading, or false to omit
     keys = nil,                -- your own keys inside the views; see docs/usage.md#change-the-keys
+    vim_hints = true,          -- false: no help for Vim's own keys (v/V, j/k, /)
     strip_file_urls = true,    -- simplify [label](file://...) links in quoted replies
     bounds = { width = 0.5, height = 0.7 }, -- centered overlay size as fractions of the Rex window (or { x, y, w, h })
     theme = "bundled",         -- "terminal": use the colors of your Rex theme

@@ -101,16 +101,16 @@ local function status_help(view, entries)
 end
 local function bookmark_hints()
   local remove, confirm = keys.name("bookmarks", "remove"), keys.name("dialog", "remove")
-  return keys.hints("bookmarks", { "j/k move", { "select", "select" }, { "open", "view" }, { "send", "send" },
+  return keys.hints("bookmarks", { keys.vim("j/k move"), { "select", "select" }, { "open", "view" }, { "send", "send" },
     { "add", "add" }, { "edit", "edit" },
     -- "xx", or "Ctrl+X,x".
     remove and confirm and remove .. (#remove .. #confirm == "11" and "" or ",") .. confirm .. " remove" or false,
-    { { "move_up", "move_down" }, "reorder" }, { "show_messages", "messages" }, "/ search",
+    { { "move_up", "move_down" }, "reorder" }, { "show_messages", "messages" }, keys.vim("/ search"),
     { { "close", "clear" }, "close" } })
 end
 local function message_hints()
-  return keys.hints("bookmarks", { "j/k move", { "open", "save as bookmark" }, { "show_bookmarks", "bookmark" },
-    "/ search", { { "close", "clear" }, "close" } })
+  return keys.hints("bookmarks", { keys.vim("j/k move"), { "open", "save as bookmark" }, { "show_bookmarks", "bookmark" },
+    keys.vim("/ search"), { { "close", "clear" }, "close" } })
 end
 local mark_namespace = vim.api.nvim_create_namespace("rex-bookmarks-selected")
 local message_columns = { { width = 6, align = "right" } }
@@ -639,7 +639,7 @@ function M.read_saved()
 end
 
 function M.start(target, extra)
-  keys.use(target.keys)
+  keys.use(target.keys, target.vim_hints)
   local store_script = directory .. "../integrations/bookmark_store.py"
   local function request(value)
     local result = vim.system({ "python3", store_script }, {

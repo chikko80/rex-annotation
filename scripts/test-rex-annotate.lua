@@ -738,6 +738,35 @@ test("normal Ctrl+Y and Ctrl+N save current-line notes without opening the edito
   session:close(true)
 end)
 
+test("a key shared by comment and edit edits the note on the line, or adds the first one", function()
+  local view = dofile(root .. "annotate_view.lua")
+  view.keys.use({ reply = { comment = "c", edit = "c", general = false } })
+  local session = view.open("alpha beta\ngamma", { block_id = "b" }, {})
+  local function press(text) vim.fn.feedkeys("c" .. text .. vim.keycode("<CR>"), "xt") end
+  press("first")
+  eq("first", session.draft.notes[1].comment)
+  press(" more")
+  eq(1, #session.draft.notes)
+  assert(session.draft.notes[1].comment:find("first", 1, true) and #session.draft.notes[1].comment > 5)
+  vim.api.nvim_win_set_cursor(0, { 2, 0 })
+  press("second")
+  eq(2, #session.draft.notes)
+  session.draft:remove(session.draft.notes[1].id)
+  session.draft:add("beta", "word", { 1, 6, 1, 10, mode = "v" })
+  vim.api.nvim_win_set_cursor(0, { 1, 0 }) -- On the line, but not on the word.
+  press("new ")
+  eq(2, #session.draft.notes)
+  local help = table.concat(view.keys.hints("reply", { { "comment", "note" } }))
+  eq("c note", help)
+  eq(true, view.keys.comment_edits())
+  eq({ "j/k move", "c note" }, view.keys.hints("reply", { view.keys.vim("j/k move"), { "comment", "note" } }))
+  view.keys.use({ reply = { comment = "c", general = false } }, false)
+  eq({ "c note" }, view.keys.hints("reply", { view.keys.vim("j/k move"), { "comment", "note" } }))
+  view.keys.use()
+  eq(false, view.keys.comment_edits())
+  session:close(true)
+end)
+
 test("x confirms removal of the newest note on the current logical line", function()
   local view = dofile(root .. "annotate_view.lua")
   local quits = 0
@@ -1677,11 +1706,12 @@ test("iPad overlay option, focusing an open view, and the opt-in debug record", 
   eq({ { "session.select", { session_id = "session:test", window_id = "window:source" } } }, queued)
   blocks = {}
 
-  plugin.setup({ theme = "terminal" })
+  plugin.setup({ theme = "terminal", vim_hints = false })
   created = nil
   actions.annotate_open.run(context, {})
   eq(nil, created.layout.block.options.theme)
   eq("terminal", encoded.theme)
+  eq(false, encoded.vim_hints)
   eq(false, (pcall(plugin.setup, { theme = "blue" })))
 
   plugin.setup({})

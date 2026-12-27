@@ -48,7 +48,9 @@ function K.resolve(custom)
       for _, key in ipairs(actions[action]) do
         assert(type(key) == "string" and key:find("^%S+$"), path .. " must be a key, a list of keys, or false")
         local other = used[same(key)]
-        assert(not other, path .. " uses " .. key .. ", which is also the key for " .. tostring(other))
+        -- comment and edit may share a key: it edits the note on the line, or adds the first one.
+        local both = name == "reply" and other == "comment" and action == "edit"
+        assert(not other or both, path .. " uses " .. key .. ", which is also the key for " .. tostring(other))
         used[same(key)] = action
       end
       assert(name ~= "dialog" or action == "remove" or #actions[action] == 1 and actions[action][1]:find("^%w$"),
@@ -64,9 +66,24 @@ function K.resolve(custom)
 end
 
 local current = K.resolve()
+local vim_hints = true
 
-function K.use(custom)
-  current = K.resolve(custom)
+function K.use(custom, show_vim)
+  current, vim_hints = K.resolve(custom), show_vim ~= false
+end
+
+-- A help entry for one of Vim's own keys, or false when the user hides those.
+function K.vim(hint)
+  return vim_hints and hint
+end
+
+function K.comment_edits()
+  for _, comment in ipairs(current.reply.comment) do
+    for _, edit in ipairs(current.reply.edit) do
+      if same(comment) == same(edit) then return true end
+    end
+  end
+  return false
 end
 
 function K.map(buffer, modes, view, action, callback)

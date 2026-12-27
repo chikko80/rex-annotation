@@ -110,10 +110,11 @@ end
 -- The help bar above a reply: its text lines, the title line count, and the hint chunks.
 local function reply_help(title, width, has_list)
   local help = table_view.wrap_cells(title, width)
-  local actions = keys.hints("reply", { "v/V select", { "comment", "note" }, { "general", "general" },
+  local actions = keys.hints("reply", { keys.vim("v/V select"), { "comment", "note" }, { "general", "general" },
     { { "yes", "no" }, "Yes/No" }, { { "next_heading", "previous_heading" }, "headings" },
     { { "next_note", "previous_note" }, "notes" }, { { "search_next", "search_previous" }, "search" },
-    { "edit", "edit" }, { "remove", "remove" }, { "manage", "manage" }, { "preview", "preview" }, { "copy", "copy" },
+    not keys.comment_edits() and { "edit", "edit" }, { "remove", "remove" }, { "manage", "manage" },
+    { "preview", "preview" }, { "copy", "copy" },
     { "insert", "insert" }, { "send", "send" }, { "wrap", "wrap" } })
   if has_list then vim.list_extend(actions, keys.hints("reply", { { "list", "list" } })) end
   vim.list_extend(actions, keys.hints("reply", { { "close", "close" } }))
@@ -255,7 +256,7 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
     if manager then
       help = table_view.wrap_cells("ANNOTATIONS", width)
       title_lines, hints = #help, table_view.hint_lines(keys.hints("notes",
-        { "j/k move", { "edit", "edit" }, { "remove", "remove" }, { "back", "back" } }), width)
+        { keys.vim("j/k move"), { "edit", "edit" }, { "remove", "remove" }, { "back", "back" } }), width)
       for _, chunks in ipairs(hints) do help[#help + 1] = table_view.chunk_text(chunks) end
     else
       help, title_lines, hints = reply_help(tostring(source_title or "SNAPSHOT"), width, on_back)
@@ -559,6 +560,14 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
       if updated then updated() end
     end)
   end
+  -- The newest note on the cursor's line.
+  local function note_on_line()
+    local row = vim.api.nvim_win_get_cursor(win)[1]
+    for index = #draft.notes, 1, -1 do
+      local range = draft.notes[index].range
+      if range and row >= range[1] and row <= range[3] - (range[4] == 0 and 1 or 0) then return draft.notes[index] end
+    end
+  end
   local function edit_at_cursor()
     local cursor = vim.api.nvim_win_get_cursor(win)
     local match
@@ -568,25 +577,19 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
       if r and not match and not before(cursor[1], cursor[2], r[1], r[2])
         and before(cursor[1], cursor[2], r[3], r[4]) then match = note end
     end
-    if match then edit_note(match) else notify("No annotation here; move to one first") end
+    local both = keys.comment_edits()
+    match = match or both and note_on_line()
+    if match then edit_note(match)
+    elseif both then comment_current_line()
+    else notify("No annotation here; move to one first") end
   end
   local function remove_on_line()
-    local row = vim.api.nvim_win_get_cursor(win)[1]
-    for index = #draft.notes, 1, -1 do
-      local note = draft.notes[index]
-      local range = note.range
-      if range then
-        local last = range[3] - (range[4] == 0 and 1 or 0)
-        if row >= range[1] and row <= last then
-          if confirm_removal(note) then
-            draft:remove(note.id)
-            refresh()
-          end
-          return
-        end
-      end
+    local note = note_on_line()
+    if not note then notify("No annotation on this line"); return end
+    if confirm_removal(note) then
+      draft:remove(note.id)
+      refresh()
     end
-    notify("No annotation on this line")
   end
   local headings = markdown.headings(lines)
   local function jump_heading(direction, visual)
@@ -636,7 +639,6 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
   -- Preserve native search, including direction, count, and wrapscan.
   keys.map(source, "n", "reply", "search_next", "n")
   keys.map(source, "n", "reply", "search_previous", "N")
-  keys.map(source, "n", "reply", "edit", guarded(edit_at_cursor))
   keys.map(source, "n", "reply", "remove", guarded(remove_on_line))
   local function copy_selection()
     local mode = vim.fn.mode()
@@ -651,6 +653,7 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
   keys.map(source, "x", "reply", "comment", guarded(comment_selection))
   keys.map(source, "x", "reply", "copy", guarded(copy_selection))
   keys.map(source, "n", "reply", "comment", guarded(comment_current_line))
+  keys.map(source, "n", "reply", "edit", guarded(edit_at_cursor)) -- After comment: it wins a shared key.
   keys.map(source, "n", "reply", "general", guarded(function()
     comment(nil, "", function(value) draft:add_general(value) end)
   end))
@@ -748,8 +751,8 @@ local relative_time = core.relative_time
 
 -- ASCII time labels fit six cells. Note counts are drawn over the empty second column.
 local function picker_hints()
-  return keys.hints("replies", { "j/k move", { "open", "open" }, { "manage", "manage" }, { "preview", "preview" },
-    { "send", "send" }, { { "scroll_down", "scroll_up" }, "scroll" }, "/ search", { "close", "close" } })
+  return keys.hints("replies", { keys.vim("j/k move"), { "open", "open" }, { "manage", "manage" }, { "preview", "preview" },
+    { "send", "send" }, { { "scroll_down", "scroll_up" }, "scroll" }, keys.vim("/ search"), { "close", "close" } })
 end
 
 local function picker_winbar(agent_title, folder)
@@ -1486,7 +1489,7 @@ local function show_opening(original, detail)
 end
 
 function M.start(target)
-  keys.use(target.keys)
+  keys.use(target.keys, target.vim_hints)
   theme.use(target.theme)
   -- Ask for the replies first: everything below fits in the wait for them.
   local original, request
