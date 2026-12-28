@@ -410,7 +410,7 @@ function M.setup(opts)
   end
   registered_default = (opts == nil)
   opts = opts or {}
-  if opts.keys then dofile(directory .. "annotate_keys.lua").resolve(opts.keys) end -- Report a mistake now.
+  if opts.keys ~= nil then dofile(directory .. "annotate_keys.lua").resolve(opts.keys) end -- Report a mistake now.
   assert(opts.theme == nil or opts.theme == "bundled" or opts.theme == "terminal",
     'theme must be "bundled" or "terminal"')
   plugin_opts = opts
