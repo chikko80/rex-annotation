@@ -328,6 +328,10 @@ local function open_panel(ctx, panel)
         program, "--noplugin", "-u", "NONE", "-i", "NONE", "-n",
         "--cmd", "set nomodeline noswapfile noundofile nobackup nowritebackup",
         "-c", string.format("lua dofile(%q).start(vim.json.decode(%q))", view, target_json) }
+      if plugin_opts.init then -- Before the view starts, so its own keys win.
+        table.insert(command, #command - 1, "-c")
+        table.insert(command, #command - 1, string.format("lua dofile(%q)", plugin_opts.init))
+      end
     end
 
     local layer_bg = type(plugin_opts.background) == "string" and plugin_opts.background
@@ -413,6 +417,7 @@ function M.setup(opts)
   if opts.keys ~= nil then dofile(directory .. "annotate_keys.lua").resolve(opts.keys) end -- Report a mistake now.
   assert(opts.theme == nil or opts.theme == "bundled" or opts.theme == "terminal",
     'theme must be "bundled" or "terminal"')
+  assert(opts.init == nil or type(opts.init) == "string", "init must be the path of a Lua file")
   plugin_opts = opts
   rex.action{
     name = "annotate_open", title = "Annotate", category = "rex-annotation", args = {},
