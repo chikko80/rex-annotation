@@ -23,6 +23,9 @@ local annotation_palette = {
   No = { dark = { 0xf3e5e8, 0x5a3e48, 253, 52 }, light = { 0x50313c, 0xefdde3, 253, 52 } },
 }
 
+local quick_answers = { yes = "Yes", no = "No", explain = "Explain this to me", unsure = "Not sure" }
+local quick_help = { { "yes", "Yes" }, { "no", "No" }, { "explain", "Explain" }, { "unsure", "Not sure" } }
+
 local function annotation_highlight(comment)
   local value = vim.trim(comment):lower()
   return "RexAnnotation" .. (value == "yes" and "Yes" or value == "no" and "No" or "Comment")
@@ -113,7 +116,8 @@ end
 local function reply_help(title, width, has_list)
   local help = table_view.wrap_cells(title, width)
   local actions = keys.hints("reply", { keys.vim("v/V select"), { "comment", "note" }, { "general", "general" },
-    { { "yes", "no" }, "Yes/No" }, { { "next_heading", "previous_heading" }, "headings" },
+    { { "yes", "no" }, "Yes/No" }, { "explain", "explain" }, { "unsure", "not sure" },
+    { { "next_heading", "previous_heading" }, "headings" },
     { { "next_note", "previous_note" }, "notes" }, { { "search_next", "search_previous" }, "search" },
     not keys.comment_edits() and { "edit", "edit" }, { "remove", "remove" }, { "manage", "manage" },
     { "preview", "preview" }, { "copy", "copy" },
@@ -408,7 +412,7 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
           row = row,
           height = height,
           title = width >= 54 and border({ "General comment" }, save_help) or " General comment ",
-          footer = border({}, { { "yes", "Yes" }, { "no", "No" }, cancel_help }),
+          footer = border({}, vim.list_extend(vim.list_slice(quick_help), { cancel_help })),
         })
       end
       local quote_height = math.max(1, math.min(4, math.floor((vim.o.lines - 7) / 3)))
@@ -417,7 +421,7 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
         title = width >= 28 and scroll_key and " Quote (" .. scroll_key .. " scroll) " or " Quote " }),
         vim.tbl_extend("force", common, { row = quote_height + 2, height = height,
           title = width >= 54 and border({}, { save_help[1], save_help[2], cancel_help }) or border({}, { save_help[1] }),
-          footer = border({}, { { "yes", "Yes" }, { "no", "No" } }) })
+          footer = border({}, quick_help) })
     end
     local quote_config, modal_config = layout()
     if has_quote then
@@ -464,8 +468,9 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
     end
     keys.map(buf, { "i", "n" }, "editor", "save", guarded(function() submit(contents()) end))
     keys.map(buf, "i", "editor", "newline", "<CR>")
-    keys.map(buf, { "i", "n" }, "editor", "yes", guarded(function() submit("Yes") end))
-    keys.map(buf, { "i", "n" }, "editor", "no", guarded(function() submit("No") end))
+    for action, answer in pairs(quick_answers) do
+      keys.map(buf, { "i", "n" }, "editor", action, guarded(function() submit(answer) end))
+    end
     if quote_win then
       for action, scroll in pairs({ quote_up = "<C-y>", quote_down = "<C-e>" }) do
         keys.map(buf, { "i", "n" }, "editor", action, guarded(function()
@@ -674,8 +679,9 @@ function M.open(snapshot, target, services, source_title, on_back, reply_drafts,
   keys.map(source, "n", "reply", "general", guarded(function()
     comment(nil, "", function(value) draft:add_general(value) end)
   end))
-  keys.map(source, "n", "reply", "yes", guarded(function() comment_current_line("Yes") end))
-  keys.map(source, "n", "reply", "no", guarded(function() comment_current_line("No") end))
+  for action, answer in pairs(quick_answers) do
+    keys.map(source, "n", "reply", action, guarded(function() comment_current_line(answer) end))
+  end
   function session:manage(return_to_picker)
     if (reply_drafts and reply_drafts.count() or #draft.notes) == 0 then notify("No annotations yet"); return end
     local view = vim.fn.winsaveview()

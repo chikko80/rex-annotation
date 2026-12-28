@@ -6,12 +6,14 @@ local K = {}
 local views = {
   { "reply", {
     { "comment", "<CR>" }, { "general", "c" }, { "yes", "<C-y>" }, { "no", "<C-n>" },
+    { "explain", false }, { "unsure", false },
     { "next_heading", { "]]", "]h" } }, { "previous_heading", { "[[", "[h" } },
     { "next_note", "n" }, { "previous_note", "N" }, { "search_next", "\\n" }, { "search_previous", "\\N" },
     { "edit", "<C-e>" }, { "remove", "x" }, { "manage", "m" }, { "preview", "p" }, { "copy", "y" },
     { "copy_line", false }, { "insert", "<S-CR>" }, { "send", "<C-CR>" }, { "wrap", "<C-w>" }, { "list", "<Esc>" }, { "close", "q" },
   } },
   { "editor", { { "save", "<CR>" }, { "newline", "<S-CR>" }, { "yes", "<C-y>" }, { "no", "<C-n>" },
+    { "explain", false }, { "unsure", false },
     { "quote_up", "<PageUp>" }, { "quote_down", "<PageDown>" }, { "cancel", "q" } } },
   { "preview", { { "send", "<C-CR>" }, { "insert", "<S-CR>" }, { "copy", "y" }, { "back", { "q", "<Esc>" } } } },
   { "notes", { { "edit", "<CR>" }, { "remove", "x" }, { "back", { "q", "<Esc>" } } } },

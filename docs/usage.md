@@ -219,8 +219,8 @@ names it. The help on screen shows your keys.
 | View | Actions and their defaults |
 | --- | --- |
 | `replies`: the reply picker | `open` `<CR>`, `manage` `m`, `preview` `p`, `send` `<C-CR>`, `scroll_down` `<C-d>`, `scroll_up` `<C-u>`, `close` `q` `<Esc>` |
-| `reply`: one reply | `comment` `<CR>`, `general` `c`, `yes` `<C-y>`, `no` `<C-n>`, `next_heading` `]]` `]h`, `previous_heading` `[[` `[h`, `next_note` `n`, `previous_note` `N`, `search_next` `\n`, `search_previous` `\N`, `edit` `<C-e>`, `remove` `x`, `manage` `m`, `preview` `p`, `copy` `y`, `copy_line` (no key; `yy` works, then `y` waits a moment for the second one), `insert` `<S-CR>`, `send` `<C-CR>`, `wrap` `<C-w>`, `list` `<Esc>`, `close` `q` |
-| `editor`: the comment editor | `save` `<CR>`, `newline` `<S-CR>`, `yes` `<C-y>`, `no` `<C-n>`, `quote_up` `<PageUp>`, `quote_down` `<PageDown>`, `cancel` `q` |
+| `reply`: one reply | `comment` `<CR>`, `general` `c`, `yes` `<C-y>`, `no` `<C-n>`, `explain` (no key; adds `Explain this to me`), `unsure` (no key; adds `Not sure`), `next_heading` `]]` `]h`, `previous_heading` `[[` `[h`, `next_note` `n`, `previous_note` `N`, `search_next` `\n`, `search_previous` `\N`, `edit` `<C-e>`, `remove` `x`, `manage` `m`, `preview` `p`, `copy` `y`, `copy_line` (no key; `yy` works, then `y` waits a moment for the second one), `insert` `<S-CR>`, `send` `<C-CR>`, `wrap` `<C-w>`, `list` `<Esc>`, `close` `q` |
+| `editor`: the comment editor | `save` `<CR>`, `newline` `<S-CR>`, `yes` `<C-y>`, `no` `<C-n>`, `explain` and `unsure` (no key), `quote_up` `<PageUp>`, `quote_down` `<PageDown>`, `cancel` `q` |
 | `preview`: the feedback preview | `send` `<C-CR>`, `insert` `<S-CR>`, `copy` `y`, `back` `q` `<Esc>` |
 | `notes`: the note list | `edit` `<CR>`, `remove` `x`, `back` `q` `<Esc>` |
 | `bookmarks`: bookmarks and messages | `select` `<Space>`, `open` `<CR>`, `send` `<C-CR>`, `add` `a`, `edit` `e`, `remove` `x`, `move_up` `<C-u>`, `move_down` `<C-d>`, `show_bookmarks` `1`, `show_messages` `2`, `close` `q`, `clear` `<Esc>` (clears the selection, then closes) |

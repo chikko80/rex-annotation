@@ -767,6 +767,23 @@ test("a key shared by comment and edit edits the note on the line, or adds the f
   session:close(true)
 end)
 
+test("explain and unsure answer the line or the open editor, once they have a key", function()
+  local view = dofile(root .. "annotate_view.lua")
+  view.keys.use({ reply = { explain = "E", unsure = "S" }, editor = { explain = "<C-e>", unsure = "<C-s>" } })
+  local session = view.open("one\ntwo", { block_id = "b" }, {})
+  vim.fn.feedkeys("EjS", "xt")
+  local function press(name)
+    vim.fn.maparg("<CR>", "n", false, true).callback()
+    vim.fn.maparg(name, "i", false, true).callback()
+  end
+  press("<C-e>")
+  press("<C-s>")
+  eq({ "Explain this to me", "Not sure", "Explain this to me", "Not sure" },
+    vim.tbl_map(function(note) return note.comment end, session.draft.notes))
+  view.keys.use()
+  session:close(true)
+end)
+
 test("yy copies the line, 2yy two, and y alone still copies the notes", function()
   local view = dofile(root .. "annotate_view.lua")
   view.keys.use({ reply = { copy_line = "yy" } })
