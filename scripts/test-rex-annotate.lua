@@ -3010,6 +3010,8 @@ test("the keys option checks its input and leaves the defaults alone", function(
   eq({ "m" }, custom.reply.manage)
   eq(defaults.replies, custom.replies)
   eq(custom, keys.resolve(vim.json.decode(vim.json.encode(custom)))) -- The view gets them as JSON.
+  local shared = keys.resolve({ dialog = { remove = "d", discard = "d" } }).dialog -- Two questions, never shown together.
+  eq({ { "d" }, { "d" } }, { shared.remove, shared.discard })
   for _, case in ipairs({
     { { reply = { send = "<cr>" } }, "keys.reply.send uses <cr>, which is also the key for comment" },
     { { reply = { sent = "s" } }, "Unknown action keys.reply.sent" },
@@ -3018,6 +3020,7 @@ test("the keys option checks its input and leaves the defaults alone", function(
     { { reply = "s" }, "keys.reply must be a table" },
     { { editor = { save = "" } }, "keys.editor.save must be a key" },
     { { editor = { save = true } }, "keys.editor.save must be a key" },
+    { { dialog = { discard = "k" } }, "keys.dialog.discard uses k, which is also the key for keep" },
     { { dialog = { discard = "<CR>" } }, "keys.dialog.discard must be one letter or digit" },
     { { dialog = { discard = false } }, "keys.dialog.discard must be one letter or digit" },
     { { dialog = { remove = "dd" } }, "keys.dialog.remove must be one key" },

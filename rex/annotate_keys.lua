@@ -78,7 +78,8 @@ function K.resolve(custom)
         -- comment and edit may share a key: it edits the note on the line, or adds the first one.
         local both = name == "reply" and other == "comment" and action == "edit"
         assert(not other or both, path .. " uses " .. key .. ", which is also the key for " .. tostring(other))
-        used[same(key)] = action
+        -- dialog.remove answers its own question, so the choices of confirm() may use its key too.
+        if name ~= "dialog" or action ~= "remove" then used[same(key)] = action end
         assert(name ~= "dialog" or is_one_key(key), path .. " must be one key") -- The question reads only one.
       end
       assert(name ~= "dialog" or action == "remove" or #actions[action] == 1 and actions[action][1]:find("^%w$"),

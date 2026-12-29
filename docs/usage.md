@@ -213,7 +213,8 @@ require("rex-annotation").setup({
 
 A value is one key in Neovim notation, a list of keys, or `false` for no key. Actions you leave out keep
 their default. Two actions in one view cannot share a key, except `comment` and `edit` in `reply`: a shared
-key edits the note on the line, or adds one if there is none. A mistake stops the setup with an error that
+key edits the note on the line, or adds one if there is none. `remove` in `dialog` has a question of its own,
+so it can share a key too. A mistake stops the setup with an error that
 names it. The help on screen shows your keys.
 
 | View | Actions and their defaults |
