@@ -34,7 +34,7 @@ Add to `~/.config/rex/init.lua` inside `amber.setup({ plugins = { ... } })`:
     heading = nil,             -- custom top heading, or false to omit
     keys = nil,                -- your own keys inside the views; see docs/usage.md#change-the-keys
     vim_hints = true,          -- false: no help for Vim's own keys (v/V, j/k, /)
-    init = nil,                -- full path of a Lua file to run in the view's Neovim first, for your own keys or plugins (local sessions only)
+    init = nil,                -- full path of a Lua file for your own keys or plugins, run once the view is drawn (local sessions only). Keep it small and load plugins inside the mapping: keys wait until it is done
     strip_file_urls = true,    -- simplify [label](file://...) links in quoted replies
     bounds = { width = 0.5, height = 0.7 }, -- centered overlay size as fractions of the Rex window (or { x, y, w, h })
     theme = "bundled",         -- "terminal": use the colors of your Rex theme
